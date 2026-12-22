@@ -23,13 +23,6 @@ const JOURNEY_ROWS = [
       'Cross-platform desktop assistant with Electron, Node.js, and Ollama offline LLMs with voice UI.',
   },
   {
-    period: '6-MONTH TERM',
-    role: 'Software Engineering Intern',
-    org: 'Agragami',
-    summary:
-      'Real-time location tracker integration, WebSocket data streaming, on-time client feature delivery.',
-  },
-  {
     period: '2024 TO 2028',
     role: 'B.Tech in Computer Science',
     org: 'Sister Nivedita University · CGPA 8.84 / 10',
@@ -125,18 +118,11 @@ export const Resume: React.FC<ResumeProps> = ({ onOpenModal }) => {
               </motion.div>
             ))}
 
-            <div className="py-5 flex flex-col sm:flex-row sm:items-center justify-between gap-4 px-2 -mx-2">
+            <div className="py-5 px-2 -mx-2">
               <p className="text-xs text-[#525866]">
                 <strong className="text-[#11131A] font-semibold mr-1.5">Certifications:</strong>
                 Java Multi-Threading Mastery, Supermarket App OOPs in Java, Advanced Software Engineering Simulation
               </p>
-              <button
-                onClick={onOpenModal}
-                className="inline-flex items-center gap-1.5 text-xs font-semibold text-[#1B254B] hover:underline shrink-0 cursor-pointer"
-              >
-                <span>Read complete CV</span>
-                <ArrowRight className="w-3.5 h-3.5" />
-              </button>
             </div>
           </div>
 

@@ -127,12 +127,12 @@ const KNOWLEDGE_BASE: KnowledgeItem[] = [
     }),
   },
 
-  // 10. Internship / Experience
+  // 10. Experience
   {
-    keywords: ['internship', 'experience', 'agragami'],
-    matches: (q) => /internship|experience|agragami/i.test(q),
+    keywords: ['internship', 'experience'],
+    matches: (q) => /internship|experience/i.test(q),
     response: () => ({
-      text: '6-month software internship at Agragami Technologies (real-time location trackers), plus College ERP System and VALAK AI.',
+      text: 'Building full-stack & AI systems including College ERP System, VALAK AI Desktop Assistant, CARX, CareFlow, and XLM Arena. Open to software engineering internships.',
       quickReplies: ['💼 Featured Projects', '⚡ Tech Stack', '📄 Download Resume'],
     }),
   },

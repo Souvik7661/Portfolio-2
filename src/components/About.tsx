@@ -1,6 +1,6 @@
 import React, { useState } from 'react';
 import { motion, AnimatePresence } from 'framer-motion';
-import { Code2, GraduationCap, FolderGit2, Download, Eye } from 'lucide-react';
+import { Code2, GraduationCap } from 'lucide-react';
 import { InkHeading } from './InkHeading';
 
 interface AboutProps {
@@ -16,8 +16,8 @@ const SKILL_PILLS = [
   'System Design',
 ];
 
-export const About: React.FC<AboutProps> = ({ onOpenResume }) => {
-  const [activeTab, setActiveTab] = useState<'languages' | 'education' | 'projects'>('languages');
+export const About: React.FC<AboutProps> = () => {
+  const [activeTab, setActiveTab] = useState<'languages' | 'education'>('languages');
 
   const tabData = {
     languages: {
@@ -31,12 +31,6 @@ export const About: React.FC<AboutProps> = ({ onOpenResume }) => {
       icon: GraduationCap,
       content: ['Sister Nivedita University', 'B.Tech CSE (2024–2028)', 'Shyamnagar, West Bengal'],
       sub: 'CGPA: 8.84 / 10',
-    },
-    projects: {
-      title: 'PROJECTS',
-      icon: FolderGit2,
-      content: ['CARX (AI Vehicle Intelligence)', 'CareFlow (AI Hospital System)', 'XLM Arena (Stellar Web3)'],
-      sub: '3 Featured Applications',
     },
   };
 
@@ -54,7 +48,7 @@ export const About: React.FC<AboutProps> = ({ onOpenResume }) => {
         />
 
         <div className="grid grid-cols-1 lg:grid-cols-12 gap-12 items-start">
-          {/* LEFT: Bio, Pills, Interactive Tabs & Resume Actions */}
+          {/* LEFT: Bio, Pills & Interactive Tabs */}
           <div className="lg:col-span-7 space-y-7">
             <motion.p
               initial={{ opacity: 0, y: 12 }}
@@ -83,8 +77,8 @@ export const About: React.FC<AboutProps> = ({ onOpenResume }) => {
               ))}
             </div>
 
-            {/* 3 Interactive Quick-Info Tabs */}
-            <div className="grid grid-cols-1 sm:grid-cols-3 gap-3">
+            {/* 2 Interactive Quick-Info Tabs */}
+            <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
               {(Object.keys(tabData) as Array<keyof typeof tabData>).map((key) => {
                 const item = tabData[key];
                 const Icon = item.icon;
@@ -131,29 +125,6 @@ export const About: React.FC<AboutProps> = ({ onOpenResume }) => {
                   ))}
                 </motion.div>
               </AnimatePresence>
-            </div>
-
-            {/* Resume Action Buttons */}
-            <div className="pt-1 flex flex-wrap items-center gap-3">
-              {onOpenResume && (
-                <button
-                  type="button"
-                  onClick={onOpenResume}
-                  className="inline-flex items-center gap-2 px-5 py-2.5 rounded-full bg-white hover:bg-[#F3F1EC] text-[#11131A] text-xs font-semibold tracking-wide border border-[#D4CFC4] transition-all hover:scale-105 cursor-pointer shadow-2xs"
-                >
-                  <Eye className="w-4 h-4 text-[#1B254B]" />
-                  <span>View Resume</span>
-                </button>
-              )}
-
-              <a
-                href="/Souvik_Kundu_Resume.pdf"
-                download="Souvik_Kundu_Resume.pdf"
-                className="inline-flex items-center gap-2 px-5 py-2.5 rounded-full bg-[#11131A] hover:bg-[#1B254B] text-white text-xs font-semibold tracking-wide shadow-sm transition-all hover:scale-105 cursor-pointer"
-              >
-                <Download className="w-4 h-4" />
-                <span>Download PDF</span>
-              </a>
             </div>
           </div>
 
@@ -225,7 +196,7 @@ export const About: React.FC<AboutProps> = ({ onOpenResume }) => {
                   <strong className="text-[#11131A] font-semibold">3+</strong> production AI &amp; Web3 apps shipped
                 </p>
                 <p>
-                  <strong className="text-[#11131A] font-semibold">6-month</strong> Agragami real-time internship
+                  <strong className="text-[#11131A] font-semibold">Java &amp; Full-Stack</strong> certifications &amp; open-source builds
                 </p>
               </div>
             </motion.div>

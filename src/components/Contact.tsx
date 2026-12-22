@@ -37,7 +37,7 @@ export const Contact: React.FC = () => {
               whileInView={{ opacity: 1, y: 0 }}
               viewport={{ once: true }}
               transition={{ duration: 0.5, delay: 0.2 }}
-              className="mt-6 flex flex-wrap items-center gap-4"
+              className="mt-6"
             >
               <a
                 href="mailto:souvikkundu7661@gmail.com"
@@ -45,22 +45,6 @@ export const Contact: React.FC = () => {
               >
                 <span>say hi to souvik</span>
                 <ArrowUpRight className="w-4 h-4" />
-              </a>
-              <a
-                href="https://github.com/Souvik7661"
-                target="_blank"
-                rel="noopener noreferrer"
-                className="text-xs font-semibold uppercase tracking-wider text-[#525866] hover:text-[#1B254B] transition-colors"
-              >
-                GitHub
-              </a>
-              <a
-                href="https://www.linkedin.com/in/souvik-kundu-7661"
-                target="_blank"
-                rel="noopener noreferrer"
-                className="text-xs font-semibold uppercase tracking-wider text-[#525866] hover:text-[#1B254B] transition-colors"
-              >
-                LinkedIn
               </a>
             </motion.div>
           </div>

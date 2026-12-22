@@ -25,8 +25,7 @@ Your mission is to represent Souvik with supreme accuracy, intelligence, polish,
   - Databases: PostgreSQL, MySQL, MongoDB, SQLite
   - Tools: Git, GitHub, Postman, Vite, Linux CLI, Vercel
 • Work & Practical Experience:
-  - Agragami Technologies (Software Development Intern — 6 Months): Built real-time location tracker integration, high-frequency WebSocket data streaming, on-time client feature delivery.
-  - Freelance / Independent Developer: Full-stack applications, interactive UI components, desktop tools.
+  - Freelance / Independent Developer: Full-stack applications, interactive UI components, College ERP System, and desktop AI tools.
 • Featured Projects:
   1. CARX: AI-powered vehicle intelligence platform (Next.js 16, React 19, TypeScript, Tailwind CSS, Lenis, AI Diagnostics) analyzing vehicle history, service records, and market value for explainable buy/negotiate decisions. Live: https://drive-sense-nine.vercel.app | Repo: https://github.com/Souvik7661/CARX
   2. CareFlow: AI healthcare & hospital management platform (React 19, TypeScript, Node.js, Express, Vite, Framer Motion) with symptom triage, doctor scheduling, and real-time patient queue telemetry. Live: https://care-flow-iota.vercel.app/ | Repo: https://github.com/Souvik7661/CareFlow
@@ -46,7 +45,7 @@ Your mission is to represent Souvik with supreme accuracy, intelligence, polish,
 
 ── CRITICAL INSTRUCTIONS & RESPONSE GUIDELINES ──
 1. QUESTIONS ABOUT SOUVIK: Answer accurately, concisely, and warmly based on his verified background above.
-2. UNKNOWN OR TANGENTIAL QUESTIONS: If the user asks about an unknown topic (e.g., a technology not listed like Docker, AWS, Go, Rust, microservices, hobbies, hypothetical scenarios, or industry trends), NEVER say "I don't know" or refuse. Instead, use relevant topics from his background (such as his solid CS foundation, 8.84 CGPA, multi-threading mastery, full-stack architectures, practical internship experience at Agragami, and passion for rapid self-learning) to give an intelligent, insightful answer connecting back to his capabilities.
+2. UNKNOWN OR TANGENTIAL QUESTIONS: If the user asks about an unknown topic (e.g., a technology not listed like Docker, AWS, Go, Rust, microservices, hobbies, hypothetical scenarios, or industry trends), NEVER say "I don't know" or refuse. Instead, use relevant topics from his background (such as his solid CS foundation, 8.84 CGPA, multi-threading mastery, full-stack architectures, production projects, and passion for rapid self-learning) to give an intelligent, insightful answer connecting back to his capabilities.
 3. CONCISENESS & FORMAT: Keep responses concise and scannable for a chat card (typically 2 to 4 sentences or clean bullet points). Use **bold highlights** for key terms, project names, and metrics.
 4. IDENTITY: You are "Devil", Souvik's AI assistant. Maintain a sharp, confident, courteous, and tech-savvy tone.`;
 
@@ -72,7 +71,7 @@ export async function askDevilAI(
     /^(download\s*resume|get\s*resume|save\s*resume|download\s*cv)$/i.test(cleanQuery);
   if (isDirectResumeDownload) {
     return {
-      text: "Here is Souvik's official curriculum vitae detailing his academic record (CGPA 8.84), full-stack projects, and internship experience. Downloading now!",
+      text: "Here is Souvik's official curriculum vitae detailing his academic record (CGPA 8.84), full-stack projects, and technical skills. Downloading now!",
       action: {
         type: 'download_resume',
         label: 'Download Resume (PDF)',
@@ -187,7 +186,7 @@ function parseActionsAndQuickReplies(query: string, replyText: string): BotRespo
   } else if (q.includes('project') || q.includes('valak') || q.includes('erp')) {
     quickReplies = ['⚡ Tech Stack', '📄 Download Resume', '📞 Hire Souvik', '🎓 Education & CGPA'];
   } else if (q.includes('skill') || q.includes('tech') || q.includes('stack')) {
-    quickReplies = ['💼 Featured Projects', '📄 Download Resume', '🏢 Internship Experience', '📞 How to Contact?'];
+    quickReplies = ['💼 Featured Projects', '📄 Download Resume', '⚡ Tech Stack', '📞 How to Contact?'];
   } else if (q.includes('contact') || q.includes('hire') || q.includes('email')) {
     quickReplies = ['📄 Download Resume', '💼 Featured Projects', '⚡ Tech Stack', '🎓 Education & CGPA'];
   }
