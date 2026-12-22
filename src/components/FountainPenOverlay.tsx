@@ -3,6 +3,7 @@ import {
   motion,
   useScroll,
   useVelocity,
+  useMotionValue,
   useReducedMotion,
 } from 'framer-motion';
 
@@ -13,18 +14,28 @@ interface PenState {
   speedTilt: number;
 }
 
+interface SegmentAnchor {
+  y: number;
+  len: number;
+}
+
 /**
- * 1:1 Scroll-Synced 3D Fountain Pen & Continuous Ink Line.
+ * Segment-Anchored 3D Fountain Pen & Continuous Ink Line.
  *
- * Syncs directly to the user's scroll position (no spring rubber-banding)
- * and keeps path proportions compact so the pen moves at the exact calm
- * pace of the user's scrolling—never racing across the screen.
+ * Maps each section's exact vertical position (Hero -> About -> Journey ->
+ * Process -> Selected Work -> On My Desk -> Contact) to its exact position
+ * along the SVG ink path, so as you scroll from one segment to the next,
+ * the pen moves with you and arrives right at each segment in sequence.
  */
 export const FountainPenOverlay: React.FC<{
   containerRef: React.RefObject<HTMLDivElement | null>;
 }> = ({ containerRef }) => {
   const prefersReducedMotion = useReducedMotion();
   const pathRef = useRef<SVGPathElement>(null);
+  const rawAnchorYsRef = useRef<number[]>([]);
+  const anchorsRef = useRef<SegmentAnchor[]>([]);
+  const totalLenRef = useRef(1);
+  const containerTopDocRef = useRef(0);
 
   const [dims, setDims] = useState({ width: 1200, height: 4000 });
   const [pathD, setPathD] = useState('');
@@ -36,14 +47,11 @@ export const FountainPenOverlay: React.FC<{
   });
   const [isScrolling, setIsScrolling] = useState(false);
 
-  const { scrollYProgress } = useScroll({
-    target: containerRef,
-    offset: ['start 55%', 'end 92%'],
-  });
+  const inkProgress = useMotionValue(0);
+  const { scrollY } = useScroll();
+  const scrollVelocity = useVelocity(scrollY);
 
-  const scrollVelocity = useVelocity(scrollYProgress);
-
-  // Build exact document-space SVG path aligned 1:1 with section vertical positions
+  // Build document-space SVG path and record each segment's Y-anchor
   const rebuildPath = useCallback(() => {
     const container = containerRef.current;
     if (!container) return;
@@ -53,6 +61,7 @@ export const FountainPenOverlay: React.FC<{
     const h = rect.height;
     if (w === 0 || h === 0) return;
 
+    containerTopDocRef.current = rect.top + window.scrollY;
     setDims({ width: w, height: h });
 
     const getRelTop = (id: string, fallbackPct: number) => {
@@ -63,61 +72,59 @@ export const FountainPenOverlay: React.FC<{
 
     const isMobile = w < 640;
 
-    if (isMobile) {
-      // Mobile: clean vertical ink line down the right margin (1:1 with scroll)
-      const rx = w - 14;
-      const startY = Math.max(80, getRelTop('hero', 0.02) + 110);
-      const endY = Math.min(h - 60, getRelTop('contact', 0.88) + 240);
-      setPathD(`M ${rx} ${startY} L ${rx} ${endY}`);
-      return;
-    }
-
-    // Desktop: calm, proportional path down the left margin with gentle heading kicks
-    // (avoids oversized horizontal detours so pen speed matches user scroll speed 1:1)
-    const leftMargin = Math.max(24, Math.min(58, w * 0.04));
-    const contentLeft = Math.max(leftMargin + 36, (w - 1024) / 2 + 24);
-    const contentRight = Math.min(w - 36, contentLeft + Math.min(976, w - contentLeft * 2));
-
-    const heroY = getRelTop('hero', 0.0) + 340;
+    const heroY = getRelTop('hero', 0.0) + (isMobile ? 160 : 260);
     const aboutY = getRelTop('about', 0.22) + 165;
     const resumeY = getRelTop('resume', 0.38) + 165;
     const servicesY = getRelTop('services', 0.54) + 165;
     const projectsY = getRelTop('projects', 0.68) + 165;
     const githubY = getRelTop('github', 0.8) + 165;
     const contactY = getRelTop('contact', 0.9) + 190;
+    const endY = contactY + 50;
+
+    rawAnchorYsRef.current = [heroY, aboutY, resumeY, servicesY, projectsY, githubY, endY];
+
+    if (isMobile) {
+      const rx = w - 14;
+      setPathD(`M ${rx} ${heroY} L ${rx} ${endY}`);
+      return;
+    }
+
+    const leftMargin = Math.max(24, Math.min(58, w * 0.04));
+    const contentLeft = Math.max(leftMargin + 36, (w - 1024) / 2 + 24);
+    const contentRight = Math.min(w - 36, contentLeft + Math.min(976, w - contentLeft * 2));
 
     const d = [
-      // Hero: gentle curve out to left margin
+      // Segment 1: Hero
       `M ${Math.min(w * 0.32, contentLeft + 180)} ${heroY}`,
       `C ${contentLeft + 60} ${heroY + 25}, ${leftMargin + 20} ${heroY + 45}, ${leftMargin} ${heroY + 110}`,
 
-      // Down left margin to About with gentle curve toward heading
+      // Segment 2: About
       `L ${leftMargin} ${aboutY - 28}`,
       `Q ${leftMargin + 48} ${aboutY}, ${leftMargin} ${aboutY + 28}`,
 
-      // Down left margin to Journey (Resume) with gentle curve toward heading
+      // Segment 3: Journey (Resume)
       `L ${leftMargin} ${resumeY - 28}`,
       `Q ${leftMargin + 48} ${resumeY}, ${leftMargin} ${resumeY + 28}`,
 
-      // Down left margin to Process (Services) with gentle curve toward heading
+      // Segment 4: Process (Services)
       `L ${leftMargin} ${servicesY - 28}`,
       `Q ${leftMargin + 48} ${servicesY}, ${leftMargin} ${servicesY + 28}`,
 
-      // Smooth sweep across Selected Work (Projects), then down right edge
+      // Segment 5: Selected Work (Projects)
       `L ${leftMargin} ${projectsY - 36}`,
       `C ${leftMargin} ${projectsY}, ${leftMargin + 36} ${projectsY}, ${contentLeft} ${projectsY}`,
       `L ${contentRight - 36} ${projectsY}`,
       `C ${contentRight + 12} ${projectsY}, ${w - 30} ${projectsY + 24}, ${w - 30} ${projectsY + 75}`,
 
-      // Down into Tools / On My Desk, sweeping left-to-right above hanging tools
+      // Segment 6: On My Desk (GitHub / Tools)
       `L ${w - 30} ${githubY - 70}`,
       `C ${w - 30} ${githubY - 25}, ${leftMargin} ${githubY - 35}, ${leftMargin} ${githubY}`,
       `L ${contentRight - 24} ${githubY}`,
       `C ${contentRight + 12} ${githubY}, ${contentRight + 12} ${githubY + 40}, ${contentRight - 50} ${githubY + 68}`,
 
-      // Smoothly sweep into Contact, loop under CTA, end just left of wax seal
+      // Segment 7: Contact
       `C ${w * 0.52} ${contactY - 80}, ${leftMargin + 10} ${contactY - 70}, ${leftMargin} ${contactY - 12}`,
-      `C ${leftMargin - 6} ${contactY + 42}, ${contentLeft + 60} ${contactY + 58}, ${contentLeft + 260} ${contactY + 50}`,
+      `C ${leftMargin - 6} ${contactY + 42}, ${contentLeft + 60} ${endY}, ${contentLeft + 260} ${endY}`,
     ].join(' ');
 
     setPathD(d);
@@ -136,42 +143,97 @@ export const FountainPenOverlay: React.FC<{
     };
   }, [rebuildPath, containerRef]);
 
-  // Lock pen directly 1:1 to scrollYProgress (exact user scroll speed)
+  // Calibrate each segment's exact SVG path length whenever pathD or layout updates
+  const calibrateAnchors = useCallback(() => {
+    const pathEl = pathRef.current;
+    const ys = rawAnchorYsRef.current;
+    if (!pathEl || !pathD || ys.length < 2) return;
+
+    const total = pathEl.getTotalLength();
+    if (total <= 0) return;
+    totalLenRef.current = total;
+
+    const steps = 400;
+    const samples: { len: number; y: number }[] = [];
+    for (let i = 0; i <= steps; i++) {
+      const len = (i / steps) * total;
+      samples.push({ len, y: pathEl.getPointAtLength(len).y });
+    }
+
+    anchorsRef.current = ys.map((y, idx) => {
+      if (idx === 0) return { y, len: 0 };
+      if (idx === ys.length - 1) return { y, len: total };
+      const match = samples.find((s) => s.y >= y);
+      return { y, len: match ? match.len : total };
+    });
+  }, [pathD]);
+
+  useEffect(() => {
+    calibrateAnchors();
+  }, [calibrateAnchors, dims]);
+
+  // Piecewise segment-by-segment scroll sync (leads slightly ahead to introduce each segment)
   useEffect(() => {
     let timeoutId: ReturnType<typeof setTimeout> | null = null;
 
-    const updatePen = (p: number) => {
+    const updatePen = (currentScrollY: number) => {
       const pathEl = pathRef.current;
-      if (!pathEl || !pathD) return;
+      if (anchorsRef.current.length < 2) calibrateAnchors();
+      const anchors = anchorsRef.current;
+      const total = totalLenRef.current;
+      if (!pathEl || anchors.length < 2 || total <= 0) return;
 
-      const total = pathEl.getTotalLength();
-      if (total <= 0) return;
+      // 56% down the viewport so the pen glides slightly ahead to introduce each segment
+      const focusY = currentScrollY - containerTopDocRef.current + window.innerHeight * 0.56;
 
-      const clamped = Math.max(0, Math.min(1, p));
-      const pt = pathEl.getPointAtLength(clamped * total);
+      const first = anchors[0];
+      const last = anchors[anchors.length - 1];
+
+      let targetLen = 0;
+      if (focusY <= first.y) {
+        targetLen = 0;
+      } else if (focusY >= last.y) {
+        targetLen = total;
+      } else {
+        for (let i = 0; i < anchors.length - 1; i++) {
+          const a = anchors[i];
+          const b = anchors[i + 1];
+          if (focusY >= a.y && focusY <= b.y) {
+            const span = Math.max(1, b.y - a.y);
+            const t = (focusY - a.y) / span;
+            targetLen = a.len + t * (b.len - a.len);
+            break;
+          }
+        }
+      }
+
+      const progress = Math.max(0, Math.min(1, targetLen / total));
+      inkProgress.set(progress);
+
+      const pt = pathEl.getPointAtLength(targetLen);
       const vel = scrollVelocity.get();
-      const speedTilt = Math.max(-8, Math.min(8, vel * 24));
+      const speedTilt = Math.max(-8, Math.min(8, vel * 0.012));
 
       setPen({
         x: pt.x,
         y: pt.y,
-        visible: p > 0.005,
+        visible: focusY >= first.y - 80,
         speedTilt,
       });
 
-      const activelyMoving = Math.abs(vel) > 0.003;
+      const activelyMoving = Math.abs(vel) > 15;
       setIsScrolling(activelyMoving);
       if (timeoutId) clearTimeout(timeoutId);
       timeoutId = setTimeout(() => setIsScrolling(false), 180);
     };
 
-    updatePen(scrollYProgress.get());
-    const unsub = scrollYProgress.on('change', updatePen);
+    updatePen(scrollY.get());
+    const unsub = scrollY.on('change', updatePen);
     return () => {
       unsub();
       if (timeoutId) clearTimeout(timeoutId);
     };
-  }, [scrollYProgress, scrollVelocity, pathD]);
+  }, [scrollY, scrollVelocity, inkProgress, pathD, calibrateAnchors]);
 
   if (prefersReducedMotion || !pathD) return null;
 
@@ -180,7 +242,7 @@ export const FountainPenOverlay: React.FC<{
       aria-hidden="true"
       className="absolute inset-0 pointer-events-none z-40 overflow-hidden"
     >
-      {/* Continuous Document-Space Ink Line synced 1:1 with scrollYProgress */}
+      {/* Continuous Document-Space Ink Line anchored segment-by-segment */}
       <svg
         width={dims.width}
         height={dims.height}
@@ -202,7 +264,7 @@ export const FountainPenOverlay: React.FC<{
           strokeWidth="2"
           strokeLinecap="round"
           strokeLinejoin="round"
-          style={{ pathLength: scrollYProgress }}
+          style={{ pathLength: inkProgress }}
         />
       </svg>
 
@@ -265,7 +327,6 @@ export const FountainPenOverlay: React.FC<{
               </linearGradient>
             </defs>
 
-            {/* Rotate +38deg around nib tip so nib is at bottom-left and barrel extends up-right */}
             <g transform="translate(4, 132) rotate(38) translate(-24, -144)">
               <path
                 d="M19 6 C19 1, 29 1, 29 6 L32 88 L16 88 Z"
