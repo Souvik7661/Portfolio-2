@@ -3,6 +3,7 @@ import {
   motion,
   useScroll,
   useSpring,
+  useVelocity,
   useReducedMotion,
 } from 'framer-motion';
 
@@ -11,6 +12,7 @@ interface PenState {
   y: number;
   progress: number;
   visible: boolean;
+  speedTilt: number;
 }
 
 /**
@@ -32,7 +34,13 @@ export const FountainPenOverlay: React.FC<{
 
   const [dims, setDims] = useState({ width: 1200, height: 4000 });
   const [pathD, setPathD] = useState('');
-  const [pen, setPen] = useState<PenState>({ x: 0, y: 0, progress: 0, visible: false });
+  const [pen, setPen] = useState<PenState>({
+    x: 0,
+    y: 0,
+    progress: 0,
+    visible: false,
+    speedTilt: 0,
+  });
   const [isScrolling, setIsScrolling] = useState(false);
 
   const { scrollYProgress } = useScroll({
@@ -40,12 +48,15 @@ export const FountainPenOverlay: React.FC<{
     offset: ['start 65%', 'end 88%'],
   });
 
+  // Slower, weighted spring so pen movement feels unhurried and tracks scroll speed
   const smoothProgress = useSpring(scrollYProgress, {
-    stiffness: 42,
+    stiffness: 24,
     damping: 22,
-    mass: 1.2,
-    restDelta: 0.0005,
+    mass: 1.75,
+    restDelta: 0.0003,
   });
+
+  const progressVelocity = useVelocity(smoothProgress);
 
   // Build exact document-space SVG path aligned to the actual sections
   const rebuildPath = useCallback(() => {
@@ -158,17 +169,21 @@ export const FountainPenOverlay: React.FC<{
 
       const clamped = Math.max(0, Math.min(1, p));
       const pt = pathEl.getPointAtLength(clamped * total);
+      const vel = progressVelocity.get();
+      const speedTilt = Math.max(-10, Math.min(10, vel * 32));
 
       setPen({
         x: pt.x,
         y: pt.y,
         progress: clamped,
         visible: p > 0.005,
+        speedTilt,
       });
 
-      setIsScrolling(true);
+      const activelyMoving = Math.abs(vel) > 0.004;
+      setIsScrolling(activelyMoving);
       if (timeoutId) clearTimeout(timeoutId);
-      timeoutId = setTimeout(() => setIsScrolling(false), 160);
+      timeoutId = setTimeout(() => setIsScrolling(false), 220);
     };
 
     updatePen(smoothProgress.get());
@@ -177,7 +192,7 @@ export const FountainPenOverlay: React.FC<{
       unsub();
       if (timeoutId) clearTimeout(timeoutId);
     };
-  }, [smoothProgress, pathD]);
+  }, [smoothProgress, progressVelocity, pathD]);
 
   if (prefersReducedMotion || !pathD) return null;
 
@@ -236,13 +251,16 @@ export const FountainPenOverlay: React.FC<{
         <motion.div
           animate={
             isScrolling
-              ? { y: [0, -2, 0], rotate: [0, 1.5, -1, 0] }
+              ? {
+                  y: [0, -1.5, 0],
+                  rotate: [pen.speedTilt, pen.speedTilt + 1.5, pen.speedTilt - 1, pen.speedTilt],
+                }
               : { y: [0, -5, 0], rotate: 0 }
           }
           transition={
             isScrolling
-              ? { duration: 0.22, repeat: Infinity, ease: 'easeInOut' }
-              : { duration: 2.4, repeat: Infinity, ease: 'easeInOut' }
+              ? { duration: 0.35, repeat: Infinity, ease: 'easeInOut' }
+              : { duration: 2.6, repeat: Infinity, ease: 'easeInOut' }
           }
           className="relative origin-bottom-left"
         >
