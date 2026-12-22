@@ -162,7 +162,7 @@ export const SpotlightReveal: React.FC<Props> = ({ image }) => {
         src={image}
         alt="Souvik Kundu"
         style={glowStyle}
-        className="h-[46vh] sm:h-[64vh] md:h-[78vh] max-h-[700px] w-auto object-contain opacity-45 md:opacity-90 transition-all duration-100"
+        className="h-[38vh] sm:h-[64vh] md:h-[78vh] max-h-[700px] w-auto object-contain opacity-30 sm:opacity-45 md:opacity-90 transition-all duration-100"
       />
     </div>
   );

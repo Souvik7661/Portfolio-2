@@ -34,7 +34,7 @@ export const Navbar: React.FC = () => {
   return (
     <>
       <header
-        className={`fixed top-0 left-0 right-0 z-[100] transition-all duration-500 ${
+        className={`fixed top-0 left-0 right-0 z-[100] pt-safe transition-all duration-500 ${
           !isVisible
             ? 'opacity-0 pointer-events-none -translate-y-4'
             : scrolled
@@ -85,7 +85,7 @@ export const Navbar: React.FC = () => {
           {/* MOBILE MENU BUTTON */}
           <button
             onClick={() => setMenuOpen(true)}
-            className="md:hidden p-2.5 text-[#11131A] hover:opacity-70 transition-opacity focus:outline-none cursor-pointer flex items-center justify-center"
+            className="md:hidden min-w-[44px] min-h-[44px] p-2.5 text-[#11131A] hover:opacity-70 transition-opacity focus:outline-none cursor-pointer flex items-center justify-center touch-manipulation"
             aria-label="Open Navigation Menu"
           >
             <Menu size={22} />

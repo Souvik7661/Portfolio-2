@@ -49,8 +49,17 @@ html.is-android textarea:focus {
 }
 html.is-android-chrome ::-webkit-scrollbar { width: 4px; }
 html.is-android-chrome ::-webkit-scrollbar-thumb {
-  background: rgba(232, 112, 42, 0.4);
+  background: rgba(27, 37, 75, 0.35);
   border-radius: 4px;
+}
+
+/* Prevent iOS Safari auto-zoom on form inputs */
+@media (max-width: 767px) {
+  input,
+  textarea,
+  select {
+    font-size: 16px !important;
+  }
 }
 
 

@@ -148,7 +148,7 @@ export const Hero: React.FC = () => {
               whileInView={{ opacity: 1, clipPath: 'inset(0 0% 0 0)' }}
               viewport={{ once: true }}
               transition={{ duration: 1.4, ease: [0.22, 1, 0.36, 1] }}
-              className="font-calligraphy text-[5.2rem] sm:text-[7.5rem] md:text-[9rem] leading-[0.9] text-[#1B254B] font-bold tracking-tight select-none"
+              className="font-calligraphy text-[4.1rem] sm:text-[7.5rem] md:text-[9rem] leading-[0.9] text-[#1B254B] font-bold tracking-tight select-none"
             >
               portfolio
             </motion.h1>

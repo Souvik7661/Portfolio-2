@@ -100,7 +100,7 @@ export const GitHubSection: React.FC = () => {
             className="h-[1.8px] w-full bg-[#1B254B] origin-left"
           />
 
-          <div className="grid grid-cols-2 sm:grid-cols-4 lg:grid-cols-7 gap-4 items-start">
+          <div className="flex overflow-x-auto snap-x snap-mandatory gap-3 pb-3 sm:pb-0 sm:grid sm:grid-cols-4 lg:grid-cols-7 sm:gap-4 sm:overflow-visible items-start">
             {HANGING_TOOLS.map((tool, index) => (
               <motion.div
                 key={tool.name}
@@ -108,7 +108,7 @@ export const GitHubSection: React.FC = () => {
                 whileInView={{ opacity: 1, y: 0 }}
                 viewport={{ once: true }}
                 transition={{ delay: 0.1 + index * 0.06, duration: 0.45 }}
-                className="flex flex-col items-center"
+                className="flex flex-col items-center min-w-[116px] sm:min-w-0 snap-center shrink-0 sm:shrink"
               >
                 {/* Vertical Ink Stem */}
                 <div className={`w-[1.5px] ${tool.stemHeight} bg-[#1B254B]/70 relative`}>

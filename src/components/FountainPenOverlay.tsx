@@ -69,9 +69,9 @@ export const FountainPenOverlay: React.FC<{
 
     if (isMobile) {
       // Mobile: clean vertical ink line down the right margin
-      const rx = w - 18;
-      const startY = Math.max(80, getRelTop('hero', 0.02) + 120);
-      const endY = Math.min(h - 60, getRelTop('contact', 0.88) + 260);
+      const rx = w - 14;
+      const startY = Math.max(80, getRelTop('hero', 0.02) + 110);
+      const endY = Math.min(h - 60, getRelTop('contact', 0.88) + 240);
       setPathD(`M ${rx} ${startY} L ${rx} ${endY}`);
       return;
     }
@@ -231,7 +231,7 @@ export const FountainPenOverlay: React.FC<{
           top: `${pen.y}px`,
           opacity: pen.visible ? 1 : 0,
         }}
-        className="absolute -translate-y-full transition-opacity duration-300 will-change-transform hidden sm:block"
+        className="absolute -translate-y-full transition-opacity duration-300 will-change-transform"
       >
         <motion.div
           animate={
@@ -248,7 +248,7 @@ export const FountainPenOverlay: React.FC<{
         >
           {/* Soft paper contact shadow beneath nib & barrel */}
           <div
-            className="absolute bottom-0 left-0 w-16 h-3 rounded-full bg-[#1B254B]/20 blur-sm -rotate-12 translate-y-1 translate-x-1"
+            className="absolute bottom-0 left-0 w-10 sm:w-16 h-2.5 sm:h-3 rounded-full bg-[#1B254B]/20 blur-sm -rotate-12 translate-y-1 translate-x-1"
             aria-hidden="true"
           />
 
@@ -259,7 +259,7 @@ export const FountainPenOverlay: React.FC<{
             viewBox="0 0 105 135"
             fill="none"
             xmlns="http://www.w3.org/2000/svg"
-            className="w-20 h-26 md:w-24 md:h-32 overflow-visible drop-shadow-[0_12px_18px_rgba(27,37,75,0.22)]"
+            className="w-12 h-16 sm:w-20 sm:h-26 md:w-24 md:h-32 overflow-visible drop-shadow-[0_12px_18px_rgba(27,37,75,0.22)]"
           >
             <defs>
               <linearGradient id="slenderBarrel" x1="0" y1="0" x2="1" y2="0">
