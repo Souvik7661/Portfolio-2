@@ -72,59 +72,61 @@ export const FountainPenOverlay: React.FC<{
 
     const isMobile = w < 640;
 
-    const heroY = getRelTop('hero', 0.0) + (isMobile ? 160 : 260);
-    const aboutY = getRelTop('about', 0.22) + 165;
-    const resumeY = getRelTop('resume', 0.38) + 165;
-    const servicesY = getRelTop('services', 0.54) + 165;
-    const projectsY = getRelTop('projects', 0.68) + 165;
-    const githubY = getRelTop('github', 0.8) + 165;
-    const contactY = getRelTop('contact', 0.9) + 190;
-    const endY = contactY + 50;
+    const heroY = getRelTop('hero', 0.0) + (isMobile ? 200 : 260);
+    const aboutY = getRelTop('about', 0.22) + (isMobile ? 145 : 165);
+    const resumeY = getRelTop('resume', 0.38) + (isMobile ? 145 : 165);
+    const servicesY = getRelTop('services', 0.54) + (isMobile ? 145 : 165);
+    const projectsY = getRelTop('projects', 0.68) + (isMobile ? 145 : 165);
+    const githubY = getRelTop('github', 0.8) + (isMobile ? 145 : 165);
+    const contactY = getRelTop('contact', 0.9) + (isMobile ? 165 : 190);
+    const endY = contactY + (isMobile ? 40 : 50);
 
     rawAnchorYsRef.current = [heroY, aboutY, resumeY, servicesY, projectsY, githubY, endY];
 
-    if (isMobile) {
-      const rx = w - 14;
-      setPathD(`M ${rx} ${heroY} L ${rx} ${endY}`);
-      return;
-    }
-
-    const leftMargin = Math.max(24, Math.min(58, w * 0.04));
-    const contentLeft = Math.max(leftMargin + 36, (w - 1024) / 2 + 24);
-    const contentRight = Math.min(w - 36, contentLeft + Math.min(976, w - contentLeft * 2));
+    // Unified curved path for both PC and Mobile (Android & iOS)
+    const leftMargin = isMobile ? Math.max(12, w * 0.035) : Math.max(24, Math.min(58, w * 0.04));
+    const rightEdge = isMobile ? w - 12 : w - 30;
+    const contentLeft = isMobile
+      ? leftMargin + 20
+      : Math.max(leftMargin + 36, (w - 1024) / 2 + 24);
+    const contentRight = isMobile
+      ? w - 20
+      : Math.min(w - 36, contentLeft + Math.min(976, w - contentLeft * 2));
+    const kick = isMobile ? 28 : 48;
+    const sweepPad = isMobile ? 18 : 36;
 
     const d = [
       // Segment 1: Hero
-      `M ${Math.min(w * 0.32, contentLeft + 180)} ${heroY}`,
-      `C ${contentLeft + 60} ${heroY + 25}, ${leftMargin + 20} ${heroY + 45}, ${leftMargin} ${heroY + 110}`,
+      `M ${isMobile ? Math.min(w * 0.52, contentLeft + 120) : Math.min(w * 0.32, contentLeft + 180)} ${heroY}`,
+      `C ${contentLeft + (isMobile ? 30 : 60)} ${heroY + 25}, ${leftMargin + 15} ${heroY + 45}, ${leftMargin} ${heroY + 100}`,
 
       // Segment 2: About
-      `L ${leftMargin} ${aboutY - 28}`,
-      `Q ${leftMargin + 48} ${aboutY}, ${leftMargin} ${aboutY + 28}`,
+      `L ${leftMargin} ${aboutY - 26}`,
+      `Q ${leftMargin + kick} ${aboutY}, ${leftMargin} ${aboutY + 26}`,
 
       // Segment 3: Journey (Resume)
-      `L ${leftMargin} ${resumeY - 28}`,
-      `Q ${leftMargin + 48} ${resumeY}, ${leftMargin} ${resumeY + 28}`,
+      `L ${leftMargin} ${resumeY - 26}`,
+      `Q ${leftMargin + kick} ${resumeY}, ${leftMargin} ${resumeY + 26}`,
 
       // Segment 4: Process (Services)
-      `L ${leftMargin} ${servicesY - 28}`,
-      `Q ${leftMargin + 48} ${servicesY}, ${leftMargin} ${servicesY + 28}`,
+      `L ${leftMargin} ${servicesY - 26}`,
+      `Q ${leftMargin + kick} ${servicesY}, ${leftMargin} ${servicesY + 26}`,
 
       // Segment 5: Selected Work (Projects)
-      `L ${leftMargin} ${projectsY - 36}`,
-      `C ${leftMargin} ${projectsY}, ${leftMargin + 36} ${projectsY}, ${contentLeft} ${projectsY}`,
-      `L ${contentRight - 36} ${projectsY}`,
-      `C ${contentRight + 12} ${projectsY}, ${w - 30} ${projectsY + 24}, ${w - 30} ${projectsY + 75}`,
+      `L ${leftMargin} ${projectsY - sweepPad}`,
+      `C ${leftMargin} ${projectsY}, ${leftMargin + sweepPad} ${projectsY}, ${contentLeft} ${projectsY}`,
+      `L ${contentRight - sweepPad} ${projectsY}`,
+      `C ${contentRight + 8} ${projectsY}, ${rightEdge} ${projectsY + 22}, ${rightEdge} ${projectsY + 70}`,
 
       // Segment 6: On My Desk (GitHub / Tools)
-      `L ${w - 30} ${githubY - 70}`,
-      `C ${w - 30} ${githubY - 25}, ${leftMargin} ${githubY - 35}, ${leftMargin} ${githubY}`,
-      `L ${contentRight - 24} ${githubY}`,
-      `C ${contentRight + 12} ${githubY}, ${contentRight + 12} ${githubY + 40}, ${contentRight - 50} ${githubY + 68}`,
+      `L ${rightEdge} ${githubY - 65}`,
+      `C ${rightEdge} ${githubY - 24}, ${leftMargin} ${githubY - 32}, ${leftMargin} ${githubY}`,
+      `L ${contentRight - (isMobile ? 14 : 24)} ${githubY}`,
+      `C ${contentRight + 8} ${githubY}, ${contentRight + 8} ${githubY + 36}, ${contentRight - (isMobile ? 28 : 50)} ${githubY + 62}`,
 
       // Segment 7: Contact
-      `C ${w * 0.52} ${contactY - 80}, ${leftMargin + 10} ${contactY - 70}, ${leftMargin} ${contactY - 12}`,
-      `C ${leftMargin - 6} ${contactY + 42}, ${contentLeft + 60} ${endY}, ${contentLeft + 260} ${endY}`,
+      `C ${w * 0.52} ${contactY - 75}, ${leftMargin + 8} ${contactY - 65}, ${leftMargin} ${contactY - 10}`,
+      `C ${leftMargin - 4} ${contactY + 38}, ${contentLeft + (isMobile ? 30 : 60)} ${endY}, ${isMobile ? Math.min(w * 0.65, contentLeft + 160) : contentLeft + 260} ${endY}`,
     ].join(' ');
 
     setPathD(d);
